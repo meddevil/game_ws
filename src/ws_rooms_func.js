@@ -1,8 +1,15 @@
-export const TEAMS = {
-  red: { '7024b32e-d34a-4e8a-8184-256f39ab3f03': {name: 'Максим', perm: 'user'} },
-  yellow: { '65411e99-2cfb-41e0-b43f-894a111bbbe8': {name: 'Игорь', perm: 'user'} },
-  green: { '7115a3b1-f58e-476a-a292-096e053240da': {name: 'Павел', perm: 'cap'} }
-}
+export const ROUNDS = {
+  status: 'menu',
+  data: [
+    { status: false, header: 'Раунд 1', img: 'img-1-min.jpg', time: 30, red: 2, yellow: 0, green: 0 },
+    { status: false, header: 'Раунд 2', img: 'img-2-min.jpg', time: 30, red: 0, yellow: 4, green: 0 },
+    { status: false, header: 'Раунд 3', img: 'img-3-min.png', time: 30, red: 0, yellow: 0, green: 1 },
+    { status: false, header: 'Раунд 4', img: 'img-4-min.png', time: 30, red: 0, yellow: 0, green: 0 },
+    { status: false, header: 'Раунд 5', img: 'img-5-min.jpg', time: 30, red: 0, yellow: 0, green: 5 },
+    { status: false, header: 'Раунд 6', img: 'img-6-min.jpg', time: 30, red: 0, yellow: 0, green: 0 }
+  ]
+};
+
 
 export const msgParse = (ws, raw) => {
   try {
@@ -13,19 +20,22 @@ export const msgParse = (ws, raw) => {
   }
 }
 
-export const sendTEAMS = (wss) => {
+export const SEND = (ws, type, act, data) => {
+  ws.send(JSON.stringify({ type: type, act: act, data: data }));
+}
+
+export const broadcastStatus = (wss, message) => {
   for (const client of wss.clients) {
     if (client.readyState === client.OPEN) {
-      client.send(JSON.stringify({ 'res': '', type: 'users', act: 'get', data: TEAMS
-      }));
+      client.send(JSON.stringify({ type: 'status', data: message }));
     }
   }
 }
 
-export const broadcast = (wss, message) => {
+export const broadcastRound = (wss, message) => {
   for (const client of wss.clients) {
     if (client.readyState === client.OPEN) {
-      client.send(JSON.stringify({ type: 'status', act: 'set', data: message }));
+      client.send(JSON.stringify({ type: 'round', data: message }));
     }
   }
 }

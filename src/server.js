@@ -1,7 +1,7 @@
 // server.js
 import express from 'express';
 import { createServer } from 'http';
-//import { handler } from './build/handler.js';
+import { handler } from '../build/handler.js';
 import { userWss } from './ws_user.js';
 import { roomWss } from './ws_room.js';
 import url from 'url';
@@ -10,12 +10,12 @@ const app = express();
 const server = createServer(app);
 
 // REST API
+/*
 app.get('/api/data', (req, res) => {
   res.json({ message: 'API response' });
 });
-
-// SvelteKit (HTTP маршруты)
-//app.use(handler);
+*/
+app.use(handler); // SvelteKit (HTTP маршруты)
 
 // Роутинг upgrade по path
 server.on('upgrade', (request, socket, head) => {

@@ -1,47 +1,34 @@
 // ws.js
 import { WebSocketServer } from 'ws';
-import { TEAMS, msgParse, sendTEAMS, broadcast } from './ws_rooms_func.js';
+import { ROUNDS, msgParse, SEND, broadcastStatus, broadcastRound } from './ws_rooms_func.js';
 let ROOM_STATUS = 'load';
 
 function createRoomWs() {
   const wss = new WebSocketServer({ noServer: true });
 
   wss.on('connection', (ws) => {
-    console.log('WS: new connection');
+    console.log('WS: new Client connected');
 
     ws.on('message', (raw) => {
       let msg = msgParse(ws, raw);
-      let TYPE = msg.type;
+      const TYPE = msg.type;
       if (TYPE === 'ERROR') return
-      /// status
+
       else if (TYPE === 'status') {
         if (msg.act === 'get') {
-          ws.send(JSON.stringify({
-            type: 'status',
-            act: 'get',
-            data: ROOM_STATUS
-          }));
+          SEND(ws, 'status', 'get_res', ROOM_STATUS );
         }
-        else if (msg.act === 'set') {
-          ROOM_STATUS = msg.data;
-          broadcast(wss, ROOM_STATUS); // рассылаем всем
-        }
-      }
-      //////////
 
-      ///
-      else if (TYPE === 'users') {
-        console.log('TYPE users');
-        if (msg.act === 'add') {
-          TEAMS[msg.team][msg.uuid] = {
-            name: msg.name,
-            perm: msg.perm
-          };
+        else if (msg.act === 'set') {
+          console.log('New Room Status:', msg.data);
+          ROOM_STATUS = msg.data;
+          broadcastStatus(wss, ROOM_STATUS); // рассылаем всем
         }
-        sendTEAMS(wss);
-        broadcast
+
+        if (ROOM_STATUS === 'round') {
+          broadcastRound(wss, ROUNDS);
+        }
       }
-      //////////
     });
 
     ws.on('close', () => {
